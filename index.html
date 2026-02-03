@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Not A Love Story - Ultra Cinematic</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Hind+Siliguri:wght@300;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  min-height:100vh;
+  overflow:hidden;
+  background:#020205; 
+  color:#fff;
+  font-family: 'Hind Siliguri', sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Cinematic Overlay */
+.vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.8) 100%);
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* Moving Fog/Mist Effect */
+.fog {
+  position: fixed;
+  width: 200%;
+  height: 100%;
+  background: url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+  opacity: 0.05;
+  animation: fogMove 60s linear infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+@keyframes fogMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Ultra Cinematic Background Title */
+#bgTitle {
+  position: fixed;
+  top: 15%;
+  width: 100%;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+  animation: titleFade 3s ease-in-out;
+}
+#bgTitle h1 {
+  font-size: clamp(2.5rem, 12vw, 5rem);
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: rgba(255, 77, 109, 0.25); /* More visible but transparent */
+  text-transform: uppercase;
+  filter: blur(0.5px);
+  text-shadow: 0 0 20px rgba(255, 77, 109, 0.4);
+}
+@keyframes titleFade { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+/* Enhanced Rain */
+.rain {
+  position: fixed;
+  width: 1px;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.6));
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Realistic Hearts/Particles */
+.heart {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: #ff4d6d;
+  transform: rotate(45deg);
+  opacity: 0.4;
+  filter: drop-shadow(0 0 5px #ff4d6d);
+  z-index: 3;
+  pointer-events: none;
+}
+.heart::before, .heart::after {
+  content:''; width:8px; height:8px; background:#ff4d6d; border-radius:50%; position:absolute;
+}
+.heart::before { top:-4px; }
+.heart::after { left:-4px; }
+
+/* Refined Card Design */
+.card {
+  width: 90%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(25px) saturate(150%);
+  -webkit-backdrop-filter: blur(25px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 35px;
+  padding: 45px 30px;
+  text-align: center;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.9);
+  z-index: 50;
+  position: relative;
+  transition: 0.5s;
+}
+
+p#text {
+  font-size: 1.15rem;
+  font-weight: 300;
+  line-height: 2;
+  min-height: 100px;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.typewriter {
+  border-right: 2px solid #ff4d6d;
+  animation: blink 0.8s infinite;
+}
+@keyframes blink { 50% { border-color: transparent; } }
+
+/* Luxury Buttons */
+.buttons { margin-top: 35px; display: flex; justify-content: center; gap: 15px; }
+
+button {
+  background: rgba(255, 77, 109, 0.1);
+  border: 1px solid rgba(255, 77, 109, 0.4);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.4s;
+  backdrop-filter: blur(5px);
+}
+button:hover {
+  background: #ff4d6d;
+  box-shadow: 0 0 25px rgba(255, 77, 109, 0.6);
+  transform: translateY(-3px);
+}
+
+input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 14px;
+  width: 100%;
+  border-radius: 12px;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 20px;
+  outline: none;
+  font-size: 1rem;
+}
+
+.lightning {
+  position: fixed; inset: 0; background: #fff; opacity: 0; z-index: 100; pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="vignette"></div>
+<div class="fog"></div>
+
+<div id="bgTitle">
+  <h1>NOT A LOVE STORY</h1>
+</div>
+
+<audio id="music" loop>
+  <source src="https://dl.dropboxusercontent.com/scl/fi/8n4n0b7q6w8b6o1x5p3s9/jene-laga-hoon.mp3" type="audio/mpeg">
+</audio>
+
+<div class="lightning" id="lightning"></div>
+
+<div class="card">
+  <p id="text"></p>
+  <div id="extra"></div>
+  <div class="buttons" id="buttons"></div>
+</div>
+
+<script>
+const steps=[
+"একটা নাম জানলে কি খুব বেশি কিছু চাওয়া হয়?",
+"{name}, এই লেখাগুলো কাউকে impress করার জন্য না।",
+"এইটা কোনো love story না।",
+"কিন্তু কিছু অনুভূতি গল্পের চেয়েও গভীর হয়।",
+"আমি বুঝতেই পারিনি কখন তোমার কথা ভাবা অভ্যাস হয়ে গেল।",
+"এইটা পরিকল্পনা ছিল না। তবুও সত্যি।",
+"কিছু মানুষ আসে—যাদের উপস্থিতি আলাদা করে বোঝা যায়।",
+"তোমার নীরবতা আমাকে দূরে ঠেলে দেয়নি। বরং কাছে এনেছে।",
+"আমি দাবি করতে আসিনি।",
+"আমি শুধু অস্বীকার করিনি।",
+"এই অনুভূতির জন্য তোমার কোনো দায় নেই।",
+"কিন্তু আমার নীরবতার দায় আমার।",
+"আমি তোমাকে চাইছি না—আমি তোমাকে মানছি।",
+"সবাই এই জায়গা পর্যন্ত আসে না।",
+"তুমি এসেছো।",
+"এইটাই প্রমাণ করে তুমি আলাদা।",
+"এই গল্পে কোনো প্রতিশ্রুতি নেই।",
+"কিন্তু সত্য আছে।",
+"তুমি তো শেষ পর্যায়ে চলে এসেছো। তার জন্য অভিনন্দন। তুমি কি সারপ্রাইজের জন্য প্রস্তুত?",
+"এই জায়গার পরে আর হালকা কিছু নেই।",
+"আমি প্রতিদিন ভাবি না, কিন্তু ভাবলে অন্য কাউকে ভাবতে পারি না।",
+"এই অনুভূতি সুন্দর, আবার ভয়ংকরও।",
+"তবুও আমি পালাইনি।",
+"কারণ তুমি শুধু ভালো লাগা না—তুমি সম্মান।",
+"এইটা এখনও love story না।",
+"কিন্তু এই গল্পে তুমি আছো।",
+"আর সেটাই সবচেয়ে ঝুঁকিপূর্ণ অংশ।",
+"আমি আর লুকাচ্ছি না।",
+"যদি কখনো এই গল্পটার নাম দিতে হয়, আমি চাই সেটা তোমার পছন্দে হোক।",
+"এইটাই। এখন সিদ্ধান্তটা তোমার।"
+];
+
+let step=0, userName="", isTyping = false;
+const textEl=document.getElementById("text");
+const btnsEl=document.getElementById("buttons");
+const extraEl=document.getElementById("extra");
+const music=document.getElementById("music");
+const lightning=document.getElementById("lightning");
+
+function typeWriter(msg, i=0){
+  if(i === 0) {
+    textEl.innerHTML = "";
+    isTyping = true;
+    textEl.classList.add("typewriter");
+  }
+  
+  if(i < msg.length){
+    textEl.innerHTML += msg.charAt(i);
+    setTimeout(() => typeWriter(msg, i+1), 45);
+  } else {
+    textEl.classList.remove("typewriter");
+    isTyping = false;
+    showControls();
+  }
+}
+
+function next(){
+  if(isTyping) return;
+  btnsEl.innerHTML=""; extraEl.innerHTML="";
+  let msg = steps[step].split("{name}").join(userName || "তুমি");
+  typeWriter(msg);
+}
+
+function showControls() {
+  if(step === 0){
+    const inp = document.createElement("input");
+    inp.placeholder = "আপনার নাম লিখুন...";
+    extraEl.appendChild(inp);
+    
+    const b = createBtn("গল্পে প্রবেশ করুন");
+    b.onclick = () => {
+      userName = inp.value || "প্রিয়";
+      music.volume = 0; music.play().catch(()=>{});
+      let v = 0;
+      let fade = setInterval(() => {
+        if(v < 0.4) { v += 0.02; music.volume = v; } else clearInterval(fade);
+      }, 150);
+      step++; next();
+    };
+    btnsEl.appendChild(b);
+  } else if (step === steps.length - 1) {
+    const w = createBtn("WhatsApp");
+    w.onclick = () => window.open("https://wa.me/?text="+encodeURIComponent(userName + " — এইটা কোনো love story না..."));
+    const t = createBtn("Telegram");
+    t.onclick = () => window.open("https://t.me/share/url?url=&text="+encodeURIComponent(userName + " — এইটা কোনো love story না..."));
+    btnsEl.append(w, t);
+  } else {
+    const n = createBtn(step === steps.length - 2 ? "শেষ কথা" : "পরবর্তী");
+    n.onclick = () => { step++; next(); };
+    btnsEl.appendChild(n);
+  }
+}
+
+function createBtn(txt) {
+  const b = document.createElement("button");
+  b.innerText = txt;
+  return b;
+}
+
+function initFX() {
+  // Rain particles
+  for(let i=0; i<80; i++) {
+    const r = document.createElement("div");
+    r.className = "rain";
+    r.style.left = Math.random()*100+"vw";
+    r.style.animation = `fall ${Math.random()*0.5 + 0.8}s linear infinite`;
+    r.style.animationDelay = Math.random()*2+"s";
+    r.style.height = (Math.random()*20 + 10) + "px";
+    document.body.appendChild(r);
+  }
+  // Floating Hearts
+  for(let i=0; i<15; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.style.left = Math.random()*100+"vw";
+    h.style.bottom = "-20px";
+    h.style.animation = `floatUp ${Math.random()*6 + 6}s linear infinite`;
+    h.style.animationDelay = Math.random()*5+"s";
+    document.body.appendChild(h);
+  }
+}
+
+// Global Animation Keyframes
+const style = document.createElement('style');
+style.innerHTML = `
+@keyframes fall { to { transform: translateY(110vh); } }
+@keyframes floatUp { 
+  from { transform: translateY(0) rotate(45deg); opacity: 0; }
+  50% { opacity: 0.4; }
+  to { transform: translateY(-110vh) rotate(405deg); opacity: 0; } 
+}
+`;
+document.head.appendChild(style);
+
+// Realistic Lightning Flicker
+setInterval(() => {
+  if(Math.random() < 0.04) {
+    lightning.style.opacity = "0.4";
+    setTimeout(() => { 
+      lightning.style.opacity = "0"; 
+      setTimeout(() => { 
+        lightning.style.opacity = "0.2"; 
+        setTimeout(() => lightning.style.opacity = "0", 40);
+      }, 50);
+    }, 60);
+  }
+}, 5000);
+
+initFX();
+next();
+</script>
+</body>
+</html>
